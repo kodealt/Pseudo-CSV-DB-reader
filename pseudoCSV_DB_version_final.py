@@ -5,19 +5,21 @@ import math
 
 ### VARS
 help = {
-        "idx" : "(int) set index. preceedes `where`",
-        "where" : "(str) any matches, * for all. must proceed `idx`.",
+        "idx" : "(int) set index. before `where`. 0-index.",
+        "where" : "(str) any matches, * for all. must be after `idx`.",
         "sort" : "(int) sorts based on index. only integers will be sorted.",
         "rev" : "(func) reverses list.",
         "print": "(func) prints filtered results",
         "len" : "(func) length of results",
         "head" : "(func) prints header",
         "quit" : "(func) quits script",
-        "cls" : "(func) clear all queries, revert back to original",
-        "cmp" : "(int) compare, only for intgers. will remove any non-digit. supported: '>', '<', and '=' [cmp {idx} {sgn} {val}]",
-        "median": "(funcition) median of an index. only on numbers",
+        "cls" : "(func) clear all queries, clear screen",
+        "cmp" : "(int) compare, only for intge  rs. will remove any non-digit. supported: '>', '<', and '=' [cmp {idx} {sgn} {val}]",
+        "mean": "(funcition) mean (average) of an index. only on numbers",
+        "sum" : "(function) sums up all numbers of an index.",
         "last": "bring back the last dataset (depth 1)",
         "res": "reset data to original state.",
+        "date": "set an index to be the date. d: day, m: month, y: year. usable in sort, restructured to y/m/d. [date {idx} d/m/y]",
         "help" : "..."
         }
 
@@ -33,21 +35,43 @@ def gethelp(func : str = None) -> None:
     if func is None:
         print("\n".join(help.keys()))
         return
-
     if func in help:
         print(f"{func} :~ {help[func]}")
         return
-    
     print(f"{func} is not a real command")
+
 #########################################################################
 def bak() -> None:
     global last
     last = copy.deepcopy(datas)
 #########################################################################
+def numerical(idx: int) -> list:
+    nums = []
+    for row in datas:
+        val = ''.join(c for c in row[idx] if c.isdigit() or c == '.').strip()
+        if val:
+            nums.append(float(val))
+    
+    return nums
+#########################################################################
+def parsedate(s: str, fmt: str) -> tuple:
+    try:
+        parts = s.split('/')
+        form = fmt.lower().split('/')
+        # y = m = d = None
+        # print(form)
+        y = parts[form.index('y')]
+        # print(y)
+    except Exception as e:
+        print(f"exep: {e}")
+        return ()
 
+    
+
+#########################################################################
+date_cache = []
 def main() -> None:
     global datas, idx, where, last
-    og = copy.deepcopy(datas)
     last = copy.deepcopy(datas)
     while True:
         try:
@@ -112,7 +136,11 @@ def main() -> None:
                             else:
                                 print("index out of range")
                         except ValueError:
-                            print("please provide int")
+                            if usr[i+1] in ('d','m','y'):
+                                datas = sorted(enumerate(datas), key=lambda x: date_cache[x[fmt.index(usr[i+1])]])
+                                
+                            else:
+                                print("please provide int")
                     else:
                         print("no index to sort on")
                 elif usr[i] == "cmp":
@@ -144,26 +172,48 @@ def main() -> None:
                 elif usr[i] == "len":
                     print(f"len: {len(datas)}")
                 elif usr[i] == "head":
-                    print(", ".join(head))
+                    print(', '.join(f'[{i}] {j.strip()}' for i, j in enumerate(head)))
                 elif usr[i] == "quit":
                     print("goodbye :p")
                     return
-                elif usr[i] == "cls":
+                elif usr[i] in ("cls", "clear"):
+                    print("\033[H\033[2J", end="")
                     idx, where = None, None
-                    datas = copy.deepcopy(origin)
-                elif usr[i] == "median":
+                elif usr[i] == "mean":
                     if i + 1 < argc:
                         try:
                             mi = int(usr[i+1])
+                            print(mi)
                         except:
                             print("please use an integer")
-                            return
-                    m = [float(''.join(c for c in n[mi] if c.isdigit() or c == ".")) for n in datas]
-                    print(sum(m)/len(m))
+                            continue
+                    m = numerical(mi)
+                    print(sum(m)/len(m) if len(m) != 0 else "No numerical data")
+                elif usr[i] == "sum":
+                    if i + 1 < argc:
+                        try:
+                            si = int(usr[i+1])
+                        except:
+                            print("please use an integer")
+                            continue
+                        s = numerical(si)
+                        print(sum(s) if len(s) != 0 else "No numerical data")
                 elif usr[i] == "last":
                     datas = copy.deepcopy(last)
                 elif usr[i] == "res":
-                    datas = copy.deepcopy(og)
+                    datas = copy.deepcopy(origin)
+                elif usr[i] == "date":
+                    if i + 2 < argc:
+                        try:
+                            d_idx = int(usr[i+1])
+                            fmt = usr[i+2]
+                            date_cache = [parsedate(s[d_idx], fmt) for s in datas]
+                            i += 2
+                        except ValueError:
+                            print("please use integers for index")
+                    else:
+                        print("not enough arguments")
+
                 i += 1
         except Exception as e:
             print(f"\n\nERR: \n{e}\n")
@@ -176,7 +226,9 @@ if __name__ == "__main__":
 
     datas = getsdata(filename)
     head = datas[0]
-    print(", ".join(head))
+    # print(", ".join(h.strip() for h in head))
+    print(', '.join(f'[{i}] {j.strip()}' for i, j in enumerate(head)))
+
     datas = datas[1:]
     origin = copy.deepcopy(datas)
     idx, where, sort = None, None, None
