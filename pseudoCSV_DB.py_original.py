@@ -10,7 +10,8 @@ import numpy as np
 #     else:
 #         break
 
-with open("./2026-02-with-Salary.csv", newline='', encoding='utf-8') as data:
+phine = input("file: ")
+with open(phile, newline='', encoding='utf-8') as data:
     datas = list(csv.reader(data))
 
 print(f"len: {len(datas)}")
