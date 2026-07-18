@@ -1,6 +1,7 @@
 # THANK YOU TO THOSE THAT MADE THESE MODULES. MUCH LOVE.
 import csv
 import copy
+import math
 
 ### VARS
 help = {
@@ -14,6 +15,9 @@ help = {
         "quit" : "(func) quits script",
         "cls" : "(func) clear all queries, revert back to original",
         "cmp" : "(int) compare, only for intgers. will remove any non-digit. supported: '>', '<', and '=' [cmp {idx} {sgn} {val}]",
+        "median": "(funcition) median of an index. only on numbers",
+        "last": "bring back the last dataset (depth 1)",
+        "res": "reset data to original state.",
         "help" : "..."
         }
 
@@ -38,8 +42,11 @@ def gethelp(func : str = None) -> None:
 #########################################################################
 def main() -> None:
     global datas, idx, where
+    og = copy.deepcopy(datas)
+    last = copy.deepcopy(datas)
     while True:
-        print(f"len: {len(datas)}")
+        last = copy.deepcopy(datas)
+        print(f"\nlen: {len(datas)}")
         usr = input("> ").split()
         if len(usr) == 0:
             print("argument cannot be zero in length")
@@ -49,10 +56,11 @@ def main() -> None:
         i = 0
         while i < len(usr):
             if usr[i] == "help":
-                if i + 1 < argc:
-                    gethelp()
+                if i + 1< argc:
+                    gethelp(usr[i+1] )
+                    i +=1 
                 else:
-                    gethelp(usr[i+1])
+                    gethelp()
                     # i += 1
             elif usr[i] == "idx":
                 if i + 1 < argc:
@@ -134,6 +142,19 @@ def main() -> None:
             elif usr[i] == "cls":
                 idx, where = None, None
                 datas = copy.deepcopy(origin)
+            elif usr[i] == "median":
+                if i + 1 < argc:
+                    try:
+                        mi = int(usr[i+1])
+                    except:
+                        print("please use an integer")
+                        return
+                m = [float(''.join(c for c in n[mi] if c.isdigit() or c == ".")) for n in datas]
+                print(sum(m)/len(m))
+            elif usr[i] == "last":
+                datas = copy.deepcopy(last)
+            elif usr[i] == "res":
+                datas = copy.deepcopy(og)
             i += 1
 ###-------------------------------------------------------------------###
 
